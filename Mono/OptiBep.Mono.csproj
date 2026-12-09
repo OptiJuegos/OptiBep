@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BepInExMajor Condition="'$(BepInExMajor)' == ''">5</BepInExMajor>
+    <TargetFramework>net35</TargetFramework>
+    <AssemblyName>OptiBep</AssemblyName>
+    <Product>OptiBep Mono</Product>
+    <Version>2.1.10</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <RestoreAdditionalProjectSources>
+      https://api.nuget.org/v3/index.json;
+      https://nuget.bepinex.dev/v3/index.json;
+      https://nuget.samboy.dev/v3/index.json
+    </RestoreAdditionalProjectSources>
+    <RootNamespace>OptiBep</RootNamespace>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
+    <!-- BepInEx.Analyzers 1.0.8 has a known open AD0001 crash in AccessPublicizedMemberAnalyzer.
+         Keep it opt-in so normal Release builds are clean and deterministic. -->
+    <EnableBepInExAnalyzers Condition="'$(EnableBepInExAnalyzers)' == ''">false</EnableBepInExAnalyzers>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(BepInExMajor)' == '6'">
+    <AssemblyName>OptiBep.Mono.BepInEx6</AssemblyName>
+    <Product>OptiBep Mono for BepInEx 6</Product>
+    <DefineConstants>$(DefineConstants);BEPINEX6_MONO</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(EnableBepInExAnalyzers)' == 'true'">
+    <PackageReference Include="BepInEx.Analyzers" Version="1.0.8" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Core" Version="5.*" Condition="'$(BepInExMajor)' == '5'" />
+    <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*" Condition="'$(BepInExMajor)' == '5'" />
+    <PackageReference Include="BepInEx.Unity.Mono" Version="6.0.0-be.788" IncludeAssets="compile" Condition="'$(BepInExMajor)' == '6'" />
+    <!-- Match the RuntimeDetour shipped by BepInEx 6 be.788, rather than HarmonyX's older minimum. -->
+    <PackageReference Include="MonoMod.RuntimeDetour" Version="22.7.31.1" IncludeAssets="compile" Condition="'$(BepInExMajor)' == '6'" />
+    <PackageReference Include="UnityEngine.Modules" Version="5.6.0" IncludeAssets="compile" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework.TrimEnd(`0123456789`))' == 'net'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.2" PrivateAssets="all" />
+  </ItemGroup>
+
+  <Target Name="CheckBepInExMajor" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(BepInExMajor)' != '5' And '$(BepInExMajor)' != '6'" Text="BepInExMajor must be 5 or 6." />
+  </Target>
+</Project>

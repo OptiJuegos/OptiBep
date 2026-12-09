@@ -1,0 +1,7 @@
+bin/
+obj/
+.vs/
+*.user
+/Dist/
+/.previews/
+/OptiBep V1.0 Unity/

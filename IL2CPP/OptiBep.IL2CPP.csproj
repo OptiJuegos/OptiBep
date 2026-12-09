@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>OptiBep.IL2CPP</AssemblyName>
+    <RootNamespace>OptiBep</RootNamespace>
+    <Product>OptiBep IL2CPP</Product>
+    <Version>2.1.3</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <RestoreAdditionalProjectSources>
+      https://api.nuget.org/v3/index.json;
+      https://nuget.bepinex.dev/v3/index.json;
+      https://nuget.samboy.dev/v3/index.json
+    </RestoreAdditionalProjectSources>
+    <InteropDir Condition="'$(InteropDir)' == ''">$(BEPINEX_INTEROP)</InteropDir>
+    <InteropDir Condition="'$(InteropDir)' == ''">$(MSBuildThisFileDirectory)References/interop</InteropDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.788" IncludeAssets="compile" />
+  </ItemGroup>
+
+  <!--
+    Use the bundled compile-time proxy assemblies by default. To target a particular
+    game's interop, pass -p:InteropDir="X:\Game\BepInEx\interop" or set BEPINEX_INTEROP.
+  -->
+  <ItemGroup Condition="'$(InteropDir)' != ''">
+    <Reference Include="Il2Cppmscorlib" Condition="Exists('$(InteropDir)\Il2Cppmscorlib.dll')"><HintPath>$(InteropDir)\Il2Cppmscorlib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSystem" Condition="Exists('$(InteropDir)\Il2CppSystem.dll')"><HintPath>$(InteropDir)\Il2CppSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSystem.Core" Condition="Exists('$(InteropDir)\Il2CppSystem.Core.dll')"><HintPath>$(InteropDir)\Il2CppSystem.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine" Condition="Exists('$(InteropDir)\UnityEngine.dll')"><HintPath>$(InteropDir)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule" Condition="Exists('$(InteropDir)\UnityEngine.CoreModule.dll')"><HintPath>$(InteropDir)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule" Condition="Exists('$(InteropDir)\UnityEngine.IMGUIModule.dll')"><HintPath>$(InteropDir)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule" Condition="Exists('$(InteropDir)\UnityEngine.InputLegacyModule.dll')"><HintPath>$(InteropDir)\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputModule" Condition="Exists('$(InteropDir)\UnityEngine.InputModule.dll')"><HintPath>$(InteropDir)\UnityEngine.InputModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AudioModule" Condition="Exists('$(InteropDir)\UnityEngine.AudioModule.dll')"><HintPath>$(InteropDir)\UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AnimationModule" Condition="Exists('$(InteropDir)\UnityEngine.AnimationModule.dll')"><HintPath>$(InteropDir)\UnityEngine.AnimationModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ParticleSystemModule" Condition="Exists('$(InteropDir)\UnityEngine.ParticleSystemModule.dll')"><HintPath>$(InteropDir)\UnityEngine.ParticleSystemModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TerrainModule" Condition="Exists('$(InteropDir)\UnityEngine.TerrainModule.dll')"><HintPath>$(InteropDir)\UnityEngine.TerrainModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule" Condition="Exists('$(InteropDir)\UnityEngine.TextRenderingModule.dll')"><HintPath>$(InteropDir)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule" Condition="Exists('$(InteropDir)\UnityEngine.UIModule.dll')"><HintPath>$(InteropDir)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI" Condition="Exists('$(InteropDir)\UnityEngine.UI.dll')"><HintPath>$(InteropDir)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.SharedInternalsModule" Condition="Exists('$(InteropDir)\UnityEngine.SharedInternalsModule.dll')"><HintPath>$(InteropDir)\UnityEngine.SharedInternalsModule.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <Target Name="CheckInteropDir" BeforeTargets="ResolveReferences" Condition="!Exists('$(InteropDir)\UnityEngine.CoreModule.dll') Or !Exists('$(InteropDir)\UnityEngine.IMGUIModule.dll') Or !Exists('$(InteropDir)\Il2Cppmscorlib.dll')">
+    <Error Text="IL2CPP compile references are incomplete at $(InteropDir). Restore IL2CPP/References/interop from the source bundle, or pass -p:InteropDir=&quot;X:/Game/BepInEx/interop&quot;." />
+  </Target>
+</Project>
